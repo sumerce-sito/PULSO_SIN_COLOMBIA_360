@@ -1,0 +1,12 @@
+[
+  "dayofweek",
+  "month",
+  "dayofyear",
+  "trend",
+  "lag1",
+  "lag7",
+  "lag30",
+  "roll7",
+  "roll30",
+  "EsFestivo"
+]
