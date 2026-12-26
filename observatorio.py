@@ -65,10 +65,13 @@ STYLE="""
 .matrix-row i{width:9px;height:9px;border-radius:50%;}
 .matrix-row strong{font-variant-numeric:tabular-nums;}
 .channel-caption {font-size:.72rem;color:#586c69;margin-top:12px;line-height:1.4;}
-div[data-testid="stRadio"] [role="radiogroup"] {gap:6px;flex-wrap:wrap;}
-div[data-testid="stRadio"] [role="radiogroup"]>label {border:1px solid #d4dbce;border-radius:100px;padding:6px 12px;background:#fffefa;font-weight:650;}
-div[data-testid="stRadio"] [role="radiogroup"]>label:has(input:checked) {background:#172b2c;border-color:#172b2c;}
-div[data-testid="stRadio"] [role="radiogroup"]>label:has(input:checked) p {color:#f9ffe9;}
+div[data-testid="stRadio"] [role="radiogroup"] {gap:8px!important;flex-wrap:wrap!important;}
+[data-testid="stRadioOption"] {border:1px solid #d4dbce;border-radius:100px;padding:7px 14px!important;background:#fffefa;font-weight:650;min-height:42px;}
+[data-testid="stRadioOption"][data-selected="true"] {background:#172b2c;border-color:#172b2c;}
+[data-testid="stRadioOption"][data-selected="true"] p {color:#f9ffe9;}
+[data-testid="stRadioOption"]>div>div:first-child:not([data-testid]) {display:none;}
+[data-testid="stRadioOption"] p{font-size:.87rem;font-weight:650;margin:0;}
+[data-testid="stRadioOption"]:focus-within{outline:2px solid #007f79;outline-offset:2px;}
 div[data-testid="stButton"] button, div[data-testid="stDownloadButton"] button {min-height:48px;border-radius:10px;font-weight:700;}
 [data-testid="stPlotlyChart"]{background:#fffefa;border:1px solid #d9ded0;border-radius:17px;padding:8px;overflow:hidden;}
 @media(max-width:700px) {
@@ -91,7 +94,7 @@ div[data-testid="stButton"] button, div[data-testid="stDownloadButton"] button {
  .kpi .detail{font-size:.73rem;}
  div[data-testid="stHorizontalBlock"]{flex-wrap:wrap;}
  div[data-testid="stHorizontalBlock"]>div[data-testid="stColumn"]{min-width:100%;}
- div[data-testid="stRadio"] [role="radiogroup"]>label{padding:5px 10px;font-size:.78rem;}
+ [data-testid="stRadioOption"]{padding:8px 11px;font-size:.78rem;}
 }
 @media(prefers-reduced-motion:no-preference){.hero-id:before{animation:pulse 3s ease-out infinite;}@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #bbff4220;}60%{box-shadow:0 0 0 8px #bbff4200;}}}
 </style>
@@ -356,7 +359,6 @@ def main():
     hero(s)
     pages=["Visión 360","Pulso","Predicción","Escenarios","Consulta IA","Informe","Transparencia"]
     selected=st.radio("Secciones del observatorio",pages,horizontal=True,label_visibility="collapsed")
-    st.divider()
     if selected=="Visión 360": overview(daily,mix,s,metrics)
     elif selected=="Pulso": pulse(daily,mix)
     elif selected=="Predicción": predictive(replay,metrics,next_date,estimate,meta)
