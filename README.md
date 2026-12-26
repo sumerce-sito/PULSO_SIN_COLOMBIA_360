@@ -29,3 +29,9 @@ analisis 3D, forecast y resumen ejecutivo.
 ## Reporte principal
 
 Abrir `reports/ESTUDIO_COMPLETO_PULSO_SIN_COLOMBIA_360.md`.
+
+## Nueva versión del observatorio
+
+Para la aplicación independiente orientada al análisis nacional (datos hasta diciembre de 2026),
+consulta [README_OBSERVATORIO.md](README_OBSERVATORIO.md). Entrada: `observatorio.py`.
+El informe y el dashboard originales se conservan.
