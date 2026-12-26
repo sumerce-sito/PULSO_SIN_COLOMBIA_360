@@ -52,6 +52,14 @@ class TestObservatorio(unittest.TestCase):
     def test_every_screen_and_controls(self):
         app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/"observatorio.py"),default_timeout=90).run()
         self.assertFalse(app.exception)
+        self.assertTrue(any("Entender la energía" in m.value for m in app.markdown))
+        app.button(key="landing_method").click().run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.radio[0].value,"Transparencia")
+        app.button(key="home_return").click().run()
+        app.button(key="landing_explore").click().run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.radio[0].value,"Visión 360")
         self.assertEqual(len(app.get("plotly_chart")),4)
         for page in ["Pulso","Predicción","Escenarios","Consulta IA","Informe","Transparencia"]:
             app.radio[0].set_value(page).run()
