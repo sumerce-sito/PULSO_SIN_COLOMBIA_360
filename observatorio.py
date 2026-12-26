@@ -14,52 +14,86 @@ from observatorio_core import (
 )
 
 st.set_page_config(page_title="PULSO SIN 360 | Observatorio",page_icon="P",layout="wide",initial_sidebar_state="collapsed")
-BG="#081321"; PANEL="#0D2032"; CYAN="#54D6E7"; INK="#ECF7FF"; MUTED="#99B3C6"; GOLD="#FFD476"
+COLORS={"Hidraulica":"#007F79","Termica":"#D8952E","Solar":"#78B72E","Cogenerador":"#718EA4","Eolica":"#8C7BB0"}
+BG="#F1F0E9"; PANEL="#FFFFFF"; CYAN="#007F79"; INK="#172B2C"; MUTED="#586C69"; GOLD="#DA891C"
 STYLE="""
 <style>
-:root {--blue:#54d6e7;--bg:#081321;--panel:#0d2032;--muted:#99b3c6;}
-.stApp {background:radial-gradient(ellipse at top right,#143b52 0%,#081321 48%); color:#ecf7ff;}
+:root {--ink:#172b2c;--paper:#f1f0e9;--accent:#bbff42;}
+.stApp {background:#f1f0e9;color:#172b2c;}
 [data-testid="stHeader"] {background:transparent;}
-.block-container {max-width:1280px; padding-top:2.3rem; padding-bottom:3rem;}
-[data-testid="stSidebar"] {background:#0d2032;}
-.stApp h1,.stApp h2,.stApp h3 {letter-spacing:-.025em; color:#ecf7ff;}
-.stApp a {color:#7fe3ec;}
-.hero {position:relative; overflow:hidden; padding:clamp(22px,4vw,46px); border:1px solid #2c627b;
- border-radius:24px; background:radial-gradient(ellipse at 94% 0%,#146074 0%,#10283d 43%,#0a1b2d 90%);
- box-shadow:0 22px 60px #0004; margin-bottom:1.1rem;}
-.hero:after {content:"";position:absolute;width:280px;height:280px;right:-80px;top:-100px;border-radius:50%;
- border:1px solid #59e2e925;box-shadow:0 0 0 30px #59e2e910,0 0 0 65px #59e2e90b,0 0 0 100px #59e2e907;pointer-events:none;}
-.hero .eyebrow {font-size:.72rem;letter-spacing:.22em;color:#8febf3;font-weight:750;text-transform:uppercase;}
-.hero h1 {font-size:clamp(2.45rem,6vw,4.6rem);line-height:1.02;margin:.5rem 0;letter-spacing:-.065em;font-weight:900;}
-.hero .desc {font-size:clamp(.94rem,1.5vw,1.22rem);max-width:650px;color:#c1d8e6;line-height:1.55;position:relative;z-index:1;}
-.badge {display:inline-flex;align-items:center;gap:8px;padding:7px 12px;background:#0b2338;border:1px solid #327184;
- border-radius:100px;color:#bcebf0;font-size:.77rem;font-weight:700;margin-top:10px;position:relative;z-index:1;}
-.badge:before {content:"";width:7px;height:7px;border-radius:50%;background:#ffd476;}
-.kpis {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 20px;}
-.kpi {min-height:112px;border:1px solid #25455b;background:linear-gradient(145deg,#142b40,#0c1d30);border-radius:18px;
- padding:16px 17px;box-shadow:0 12px 24px #0002;overflow:hidden;}
-.kpi .label {color:#a4bdcc;font-size:.72rem;text-transform:uppercase;letter-spacing:.065em;font-weight:650;}
-.kpi .value {color:#f5fbff;font-size:clamp(1.35rem,2.9vw,2.05rem);font-weight:850;line-height:1.17;margin:9px 0 5px;overflow-wrap:anywhere;}
-.kpi .detail {color:#65d9e5;font-size:.8rem;line-height:1.35;}
-.sectiontag {font-size:.73rem;color:#65d9e5;font-weight:750;letter-spacing:.13em;text-transform:uppercase;margin-top:20px;}
-.insight {border-left:3px solid #54d6e7;background:#102739;border-radius:0 14px 14px 0;padding:14px 18px;
- line-height:1.5;color:#deedf5;font-size:1rem;margin:.7rem 0 1rem;}
-div[data-testid="stRadio"] label {font-weight:600;}
+.block-container {max-width:1500px;padding:1.7rem 2.8rem 4rem;}
+[data-testid="stSidebar"] {background:#e4e8de;}
+.stApp h1,.stApp h2,.stApp h3 {letter-spacing:-.055em;color:#172b2c;font-weight:800;}
+.stApp h2 {font-size:clamp(1.65rem,2.8vw,2.25rem);}
+.stApp a {color:#007f79;}
+[data-testid="stMarkdownContainer"] p {line-height:1.55;}
+.pulse-mast {display:flex;justify-content:space-between;align-items:center;padding:10px 0 13px;border-bottom:2px solid #172b2c;gap:12px;}
+.pulse-brand {display:flex;align-items:center;gap:12px;}
+.pulse-icon {height:45px;width:45px;background:#172b2c;border-radius:12px;display:grid;place-items:center;flex-shrink:0;}
+.pulse-title {font-size:clamp(1.25rem,3vw,2rem);font-weight:900;letter-spacing:-.07em;line-height:.95;}
+.pulse-title span {color:#007f79;}
+.pulse-sub {font:700 .67rem/1.4 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-top:5px;color:#586c69;}
+.data-stamp {text-align:right;color:#586c69;font-size:.72rem;line-height:1.4;letter-spacing:.04em;}
+.data-stamp b {color:#172b2c;font-size:.85rem;display:block;}
+.hero-console {position:relative;overflow:hidden;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;border-radius:24px;color:#f9ffe9;background:radial-gradient(ellipse at 80% 48%,#335a41 0%,#173e35 37%,#102d29 70%);min-height:360px;padding:clamp(22px,3.7vw,48px);box-shadow:0 15px 35px #172b2c25;}
+.hero-copy {position:relative;z-index:2;}
+.hero-id {display:flex;align-items:center;gap:8px;color:#bbff42;font-size:.72rem;letter-spacing:.14em;font-weight:800;text-transform:uppercase;}
+.hero-id:before {content:"";width:8px;height:8px;border:2px solid #bbff42;border-radius:50%;display:inline-block;}
+.hero-head {color:#f9ffe9!important;font-size:clamp(2.2rem,5vw,4.5rem);font-weight:850;letter-spacing:-.07em;line-height:.93;margin:18px 0 15px;}
+.hero-reading {font-size:clamp(3.7rem,8vw,7rem);letter-spacing:-.09em;font-weight:900;color:#bbff42;line-height:.9;font-variant-numeric:tabular-nums;}
+.hero-reading small {font-size:clamp(1.1rem,2vw,1.9rem);letter-spacing:-.05em;font-weight:600;color:#d2f0d8;margin-left:9px;}
+.hero-label {color:#d2f0d8;font-size:.85rem;margin:10px 0 17px;}
+.hero-spark {max-width:340px;display:grid;grid-template-columns:1fr;gap:4px;}
+.hero-spark svg {width:100%;height:55px;overflow:visible;}
+.hero-spark-caption {display:flex;justify-content:space-between;font-size:.68rem;color:#c2d9c4;text-transform:uppercase;letter-spacing:.06em;}
+.map-wrap {position:relative;min-width:0;text-align:center;}
+.map-wrap svg {display:block;width:100%;max-height:360px;margin:auto;}
+.map-note {color:#c2d9c4;font-size:.66rem;line-height:1.3;letter-spacing:.04em;}
+.kpis {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:2px 0 10px;}
+.kpi {min-height:114px;border:1px solid #d9ded0;background:#fffefa;border-radius:15px;padding:17px 18px;overflow:hidden;}
+.kpi .label {color:#586c69;font-size:.67rem;text-transform:uppercase;letter-spacing:.075em;font-weight:750;}
+.kpi .value {color:#172b2c;font-size:clamp(1.25rem,2.7vw,2.05rem);font-weight:850;line-height:1.05;margin:10px 0 6px;overflow-wrap:anywhere;letter-spacing:-.055em;}
+.kpi .detail {color:#00776c;font-size:.78rem;line-height:1.35;}
+.sectiontag {font-size:.69rem;color:#007f79;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:10px 0 3px;}
+.insight {border-left:4px solid #007f79;background:#e5ebdd;border-radius:0 12px 12px 0;padding:14px 18px;line-height:1.5;color:#172b2c;font-size:1rem;margin:.6rem 0 1rem;}
+.matrix {background:#fffefa;border:1px solid #d9ded0;border-radius:17px;padding:20px;min-height:340px;}
+.matrix .matrix-title {font-size:.7rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#586c69;}
+.matrix .matrix-big {font-size:clamp(2.2rem,4vw,3.4rem);color:#007f79;font-weight:900;letter-spacing:-.08em;line-height:1.2;}
+.matrix-stack {display:flex;gap:2px;height:18px;border-radius:6px;overflow:hidden;margin:10px 0 17px;}
+.matrix-row {display:grid;grid-template-columns:9px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #e9ece4;font-size:.85rem;color:#172b2c;}
+.matrix-row:last-child{border:0;}
+.matrix-row i{width:9px;height:9px;border-radius:50%;}
+.matrix-row strong{font-variant-numeric:tabular-nums;}
+.channel-caption {font-size:.72rem;color:#586c69;margin-top:12px;line-height:1.4;}
 div[data-testid="stRadio"] [role="radiogroup"] {gap:6px;flex-wrap:wrap;}
-div[data-testid="stRadio"] [role="radiogroup"]>label {border:1px solid #2c5269;border-radius:12px;padding:7px 12px;background:#10283b;}
-div[data-testid="stButton"] button, div[data-testid="stDownloadButton"] button {min-height:48px;border-radius:12px;font-weight:700;}
+div[data-testid="stRadio"] [role="radiogroup"]>label {border:1px solid #d4dbce;border-radius:100px;padding:6px 12px;background:#fffefa;font-weight:650;}
+div[data-testid="stRadio"] [role="radiogroup"]>label:has(input:checked) {background:#172b2c;border-color:#172b2c;}
+div[data-testid="stRadio"] [role="radiogroup"]>label:has(input:checked) p {color:#f9ffe9;}
+div[data-testid="stButton"] button, div[data-testid="stDownloadButton"] button {min-height:48px;border-radius:10px;font-weight:700;}
+[data-testid="stPlotlyChart"]{background:#fffefa;border:1px solid #d9ded0;border-radius:17px;padding:8px;overflow:hidden;}
 @media(max-width:700px) {
  .block-container{padding:1.3rem .85rem 2rem;}
- .hero{border-radius:18px;padding:20px 16px;}
+ .pulse-mast{gap:7px;padding:12px 0;}
+ .pulse-icon{width:36px;height:36px;}
+ .pulse-title{font-size:1.25rem;}
+ .pulse-sub{font-size:.53rem;letter-spacing:.06em;}
+ .data-stamp{font-size:.58rem;max-width:112px;}
+ .data-stamp b{font-size:.7rem;}
+ .hero-console{grid-template-columns:1fr;padding:24px 20px 12px;min-height:0;border-radius:18px;}
+ .hero-head{font-size:2.35rem;}
+ .hero-reading{font-size:4.4rem;}
+ .map-wrap svg {max-height:190px;}
+ .map-note{font-size:.6rem;}
  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
- .kpi{padding:12px;min-height:106px;}
- .kpi .label{font-size:.65rem;}
- .kpi .value{font-size:1.38rem;}
+ .kpi{padding:13px;min-height:110px;}
+ .kpi .label{font-size:.62rem;}
+ .kpi .value{font-size:1.5rem;}
  .kpi .detail{font-size:.73rem;}
  div[data-testid="stHorizontalBlock"]{flex-wrap:wrap;}
- div[data-testid="stHorizontalBlock"]>div[data-testid="stColumn"]{min-width:min(100%,320px);}
- div[data-testid="stRadio"] [role="radiogroup"]>label{padding:6px 10px;font-size:.82rem;}
+ div[data-testid="stHorizontalBlock"]>div[data-testid="stColumn"]{min-width:100%;}
+ div[data-testid="stRadio"] [role="radiogroup"]>label{padding:5px 10px;font-size:.78rem;}
 }
+@media(prefers-reduced-motion:no-preference){.hero-id:before{animation:pulse 3s ease-out infinite;}@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #bbff4220;}60%{box-shadow:0 0 0 8px #bbff4200;}}}
 </style>
 """
 st.markdown(STYLE,unsafe_allow_html=True)
@@ -74,10 +108,37 @@ def evaluated(daily):
 
 def clean(v): return html.escape(str(v),quote=True)
 def hero(s):
-    st.markdown(f'''<div class="hero"><div class="eyebrow">Sistema interconectado nacional · Colombia</div>
-      <h1>PULSO<span style="color:#54d6e7"> SIN</span> 360</h1>
-      <div class="desc">Observatorio inteligente de energía. Datos públicos convertidos en evidencia visual, predicción histórica y escenarios de análisis.</div>
-      <div class="badge">DATOS HISTÓRICOS · CORTE {clean(s["corte"])} · NO ES TIEMPO REAL</div></div>''',unsafe_allow_html=True)
+    st.markdown(f'''<div class="pulse-mast"><div class="pulse-brand"><div class="pulse-icon"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 16 H8 L12 5 L17 25 L21 14 H28" stroke="#bbff42" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg></div><div><div class="pulse-title">PULSO<span> SIN</span> 360</div><div class="pulse-sub">Inteligencia energética · Colombia</div></div></div><div class="data-stamp">CORTE DE DATOS<b>{clean(s["corte"])}</b>Histórico · no tiempo real</div></div>''',unsafe_allow_html=True)
+
+def national_svg():
+    geom=json.loads((ROOT/"data/observatorio/colombia.geojson").read_text())["geometry"]
+    polys=[geom["coordinates"]] if geom["type"]=="Polygon" else geom["coordinates"]
+    points=[xy for poly in polys for xy in poly[0]]
+    xmin=min(x for x,y in points); xmax=max(x for x,y in points)
+    ymin=min(y for x,y in points); ymax=max(y for x,y in points)
+    scale=min(245/(xmax-xmin),270/(ymax-ymin))
+    def point(x,y): return (220+(x-(xmin+xmax)/2)*scale,160+((ymin+ymax)/2-y)*scale)
+    paths="".join('<path d="'+" ".join(("M" if i==0 else "L")+f"{a:.2f} {b:.2f}" for i,(a,b) in enumerate(point(x,y) for x,y in poly[0]))+' Z"/>' for poly in polys)
+    return f'''<svg viewBox="0 0 440 320" role="img" aria-label="Contorno continental de Colombia"><defs><linearGradient id="mapfill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bbff42" stop-opacity=".85"/><stop offset="1" stop-color="#4c9e7c" stop-opacity=".52"/></linearGradient><pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0H0V14" stroke="#d2f0d8" stroke-opacity=".1" fill="none"/></pattern><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter></defs><rect x="14" y="5" width="412" height="310" rx="12" fill="url(#grid)"/><g stroke="#c5eeae" stroke-opacity=".20" fill="none"><circle cx="220" cy="160" r="83"/><circle cx="220" cy="160" r="119"/><circle cx="220" cy="160" r="153"/><path d="M220 6V314 M66 160H374" stroke-dasharray="2 6"/></g><g fill="#bbff42" opacity=".25" filter="url(#glow)">{paths}</g><g fill="url(#mapfill)" stroke="#d1ff88" stroke-width="1.6">{paths}</g><path d="M34 34h30M34 34v22 M406 34h-30M406 34v22 M34 286h30M34 286v-22 M406 286h-30M406 286v-22" fill="none" stroke="#d2f0d8" stroke-opacity=".8"/><text x="42" y="48" fill="#d2f0d8" font-size="9" letter-spacing="2">NACIONAL</text><text x="398" y="298" text-anchor="end" fill="#d2f0d8" font-size="9" letter-spacing="2">SIN / COL</text></svg>'''
+
+def console(daily,s):
+    recent=daily.tail(30).RealGWh.to_numpy()
+    lo=float(recent.min()); hi=float(recent.max())
+    line=" ".join(f"{i*330/max(len(recent)-1,1):.2f},{48-(float(value)-lo)/max(hi-lo,1e-10)*42:.2f}" for i,value in enumerate(recent))
+    change=s["cambio_30_pct"]
+    delta=(f"{change:+.2f}%".replace(".",",") if change is not None else "N/D")
+    st.markdown(f'''<div class="hero-console"><div class="hero-copy"><div class="hero-id">01 / Observatorio nacional</div><div class="hero-head">El pulso de<br>la energía.</div><div class="hero-reading">{clean(number(s["ultimo_dia"],1))}<small>GWh</small></div><div class="hero-label">Generación real · {clean(s["corte"])}</div><div class="hero-spark"><svg viewBox="0 0 330 54" preserveAspectRatio="none" role="img" aria-label="Serie observada de 30 días, escala ajustada"><path d="M0 50H330" stroke="#d2f0d8" stroke-opacity=".35"/><polygon points="0,54 {line} 330,54" fill="#bbff42" opacity=".10"/><polyline points="{line}" fill="none" stroke="#bbff42" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="hero-spark-caption"><span>30 días · escala ajustada</span><span>{clean(delta)} vs periodo previo</span></div></div></div><div class="map-wrap">{national_svg()}<div class="map-note">COLOMBIA · Contorno ilustrativo Natural Earth 1:110m.<br>No representa ubicación de centrales ni flujos.</div></div></div>''',unsafe_allow_html=True)
+
+def matrix_panel(mix):
+    g=mix.groupby("TipoGeneracion").RealGWh.sum().sort_values(ascending=False)
+    total=g.sum()
+    segments=""; rows=""
+    palette=["#007f79","#d8952e","#78b72e","#718ea4","#8c7bb0"]
+    for i,(tech,value) in enumerate(g.items()):
+        share=100*value/total; col=COLORS.get(tech,palette[i%len(palette)])
+        segments+=f'<span style="width:{share:.5f}%;background:{col}" title="{clean(TECH_LABELS.get(tech,tech))} {clean(pct(share))}"></span>'
+        rows+=f'<div class="matrix-row"><i style="background:{col}"></i><span>{clean(TECH_LABELS.get(tech,tech))}</span><strong>{clean(pct(share))}</strong></div>'
+    st.markdown(f'<div class="matrix"><div class="matrix-title">Matriz nacional · histórico</div><div class="matrix-big">{clean(pct(100*g.iloc[0]/total))}</div><div>{clean(TECH_LABELS.get(g.index[0],g.index[0]))} · fuente predominante</div><div class="matrix-stack">{segments}</div>{rows}<div class="channel-caption">Participación de cada tecnología en la generación observada.</div></div>',unsafe_allow_html=True)
 
 def kpis(items):
     content="".join(f'<div class="kpi"><div class="label">{clean(a)}</div><div class="value">{clean(b)}</div><div class="detail">{clean(c)}</div></div>' for a,b,c in items)
@@ -87,12 +148,12 @@ def insight(text):
     st.markdown('<div class="insight">'+clean(text)+'</div>',unsafe_allow_html=True)
 
 def style(fig,height=330):
-    fig.update_layout(template="plotly_dark",paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="rgba(0,0,0,0)",
+    fig.update_layout(template="plotly_white",paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="rgba(0,0,0,0)",
        font=dict(family="Arial, sans-serif",size=12,color=INK),height=height,margin=dict(l=8,r=10,t=36,b=12),
-       hoverlabel=dict(bgcolor="#10263B",font_color=INK),legend=dict(orientation="h",y=-.22,x=0),
+       hoverlabel=dict(bgcolor="#172B2C",font_color="#FFFFFF"),legend=dict(orientation="h",y=-.22,x=0),
        colorway=list(COLORS.values()))
-    fig.update_xaxes(gridcolor="#1f3d50",zerolinecolor="#28465a")
-    fig.update_yaxes(gridcolor="#1f3d50",zerolinecolor="#28465a")
+    fig.update_xaxes(gridcolor="#E1E5DC",zerolinecolor="#B8C4B6")
+    fig.update_yaxes(gridcolor="#E1E5DC",zerolinecolor="#B8C4B6")
     return fig
 
 def chart(fig,key,height=330):
@@ -100,7 +161,7 @@ def chart(fig,key,height=330):
 
 def daily_chart(daily,key="daily"):
     f=go.Figure()
-    f.add_scatter(x=daily.Fecha,y=daily.RealGWh,mode="lines",name="Generación real",line=dict(color=CYAN,width=2.4),fill="tozeroy",fillcolor="rgba(84,214,231,.09)")
+    f.add_scatter(x=daily.Fecha,y=daily.RealGWh,mode="lines",name="Generación real",line=dict(color=CYAN,width=2.4),fill="tozeroy",fillcolor="rgba(0,127,121,.11)")
     f.add_scatter(x=daily.Fecha,y=daily.RedespachoGWh,mode="lines",name="Redespacho",line=dict(color=GOLD,width=1.4,dash="dot"))
     f.update_layout(yaxis_title="GWh/día",hovermode="x unified")
     chart(f,key)
@@ -120,33 +181,33 @@ def forecast_fig(replay,key="forecast"):
     chart(f,key,350)
 
 def overview(daily,mix,s,metrics):
-    change=s["cambio_30_pct"]
-    kpis([("Última generación",number(s["ultimo_dia"])+" GWh",s["corte"]),
-          ("Media 30 días",number(s["promedio_30"])+" GWh/día",(f"{change:+.2f}% vs 30 días previos".replace(".",",") if change is not None else "Sin comparación")),
-          ("Energía acumulada",number(s["acumulada"],0)+" GWh",f"{s['dias']:,} días observados".replace(",",".")),
-          ("Tecnología líder",s["lider"],pct(s["lider_pct"])+" del histórico")])
-    left,right=st.columns([1,1.25])
+    console(daily,s)
+    m=metrics.set_index("Método").loc["Modelo"]
+    kpis([("Media 30 días",number(s["promedio_30"])+" GWh/día","Promedio reciente"),
+          ("Energía acumulada",number(s["acumulada"],0)+" GWh","Desde "+s["inicio"]),
+          ("Días de observación",number(s["dias"],0),"Serie nacional validada"),
+          ("Error predictivo",pct(m["MAPE (%)"]),"Evaluación histórica de 90 días")])
+    st.markdown('<div class="sectiontag">02 / Lectura del sistema</div>',unsafe_allow_html=True)
+    left,right=st.columns([1.55,1])
     with left:
-        st.subheader("Territorio nacional")
-        geom=json.loads((ROOT/"data/observatorio/colombia.geojson").read_text())["geometry"]
-        polys=[geom["coordinates"]] if geom["type"]=="Polygon" else geom["coordinates"]
-        fig=go.Figure()
-        for poly in polys:
-            x,y=zip(*poly[0])
-            fig.add_scatter(x=x,y=y,mode="lines",fill="toself",fillcolor="rgba(39,200,226,.34)",
-                line=dict(color=CYAN,width=2),showlegend=False,
-                hovertemplate="Colombia · "+number(s["ultimo_dia"],2)+" GWh en último día disponible<extra></extra>")
-        fig.add_annotation(x=-73.5,y=3.2,text="<b>COLOMBIA</b>",font=dict(color=INK,size=13),showarrow=False)
-        fig.update_xaxes(visible=False,scaleanchor="y",scaleratio=1)
-        fig.update_yaxes(visible=False)
-        fig.update_layout(showlegend=False)
-        chart(fig,"national",305)
-        st.caption("Contorno continental simplificado Natural Earth, 1:110m; no indica generación por ubicación.")
+        st.subheader("90 días de generación")
+        daily_chart(daily.tail(90),"overview_daily")
+        st.caption("Generación real y redespacho en GWh/día.")
     with right:
-        st.subheader("La energía que mueve al SIN")
+        st.subheader("Cómo se genera")
+        matrix_panel(mix)
+    st.markdown('<div class="sectiontag">03 / Contexto histórico</div>',unsafe_allow_html=True)
+    left,right=st.columns([1.4,1])
+    with left:
+        st.subheader("Generación por mes")
+        month=daily.set_index("Fecha").RealGWh.resample("MS").sum().tail(12)
+        f=go.Figure(go.Bar(x=month.index,y=month.values,marker_color=["#007f79"]*(len(month)-1)+["#DA891C"],name="GWh/mes"))
+        f.update_layout(yaxis_title="GWh/mes")
+        chart(f,"monthly_total",340)
+        st.caption("Último mes parcial si todavía no termina.")
+    with right:
+        st.subheader("Mezcla observada")
         mix_chart(mix,"hero_mix")
-    st.subheader("Pulso de los últimos 90 días")
-    daily_chart(daily.tail(90),"overview_daily")
     insight(f"El último día disponible registró {number(s['ultimo_dia'])} GWh. La matriz histórica está liderada por {s['lider']}; para explicar causas de variaciones se requieren datos adicionales.")
     st.subheader("Composición energética a través del tiempo")
     animated=mix.copy()
