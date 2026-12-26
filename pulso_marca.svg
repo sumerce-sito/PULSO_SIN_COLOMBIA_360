@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PULSO SIN 360, símbolo de energía en circuito">
+  <rect width="64" height="64" rx="16" fill="#102d29"/>
+  <path d="M50 20A22 22 0 0 1 18 50M14 44A22 22 0 0 1 46 13" fill="none" stroke="#78b72e" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M21 45V18h15c8 0 13 5 13 11s-5 11-13 11h-7" fill="none" stroke="#bbff42" stroke-width="5.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="m33 20-7 11h8l-6 10 13-13h-9l5-8" fill="#f3ffdf"/>
+  <circle cx="50" cy="20" r="3.2" fill="#bbff42"/>
+  <circle cx="18" cy="50" r="3.2" fill="#bbff42"/>
+</svg>

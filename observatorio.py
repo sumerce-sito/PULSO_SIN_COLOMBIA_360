@@ -1,6 +1,8 @@
 """PULSO SIN 360 — entrada independiente para Streamlit Community Cloud."""
 from __future__ import annotations
 import os
+import base64
+from pathlib import Path
 import html
 import json
 import numpy as np
@@ -13,7 +15,7 @@ from observatorio_core import (
     baseline_month, simulate, forecast_replay, answer, cloud_explain, report_pdf,
 )
 
-st.set_page_config(page_title="PULSO SIN 360 | Observatorio",page_icon="P",layout="wide",initial_sidebar_state="collapsed")
+st.set_page_config(page_title="PULSO SIN 360 | Inteligencia energética",page_icon="⚡",layout="wide",initial_sidebar_state="collapsed")
 COLORS={"Hidraulica":"#007F79","Termica":"#D8952E","Solar":"#78B72E","Cogenerador":"#718EA4","Eolica":"#8C7BB0"}
 BG="#F1F0E9"; PANEL="#FFFFFF"; CYAN="#007F79"; INK="#172B2C"; MUTED="#586C69"; GOLD="#DA891C"
 STYLE="""
@@ -29,7 +31,7 @@ STYLE="""
 [data-testid="stMarkdownContainer"] p {line-height:1.55;}
 .pulse-mast {display:flex;justify-content:space-between;align-items:center;padding:10px 0 13px;border-bottom:2px solid #172b2c;gap:12px;}
 .pulse-brand {display:flex;align-items:center;gap:12px;}
-.pulse-icon {height:45px;width:45px;background:#172b2c;border-radius:12px;display:grid;place-items:center;flex-shrink:0;}
+.pulse-icon {height:52px;width:52px;background:#172b2c;border-radius:12px;display:grid;place-items:center;flex-shrink:0;}
 .pulse-title {font-size:clamp(1.25rem,3vw,2rem);font-weight:900;letter-spacing:-.07em;line-height:.95;}
 .pulse-title span {color:#007f79;}
 .pulse-sub {font:700 .67rem/1.4 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-top:5px;color:#586c69;}
@@ -74,10 +76,44 @@ div[data-testid="stRadio"] [role="radiogroup"] {gap:8px!important;flex-wrap:wrap
 [data-testid="stRadioOption"]:focus-within{outline:2px solid #007f79;outline-offset:2px;}
 div[data-testid="stButton"] button, div[data-testid="stDownloadButton"] button {min-height:48px;border-radius:10px;font-weight:700;}
 [data-testid="stPlotlyChart"]{background:#fffefa;border:1px solid #d9ded0;border-radius:17px;padding:8px;overflow:hidden;}
+/* Landing institucional: imagen editorial propia, datos y CTA reales. */
+.landing-hero {position:relative;isolation:isolate;overflow:hidden;border-radius:25px;min-height:490px;padding:clamp(28px,5vw,76px);display:flex;align-items:center;background-color:#102d29;background-size:cover;background-position:center;box-shadow:0 20px 48px #172b2c20;}
+.landing-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#081d1be8 0%,#081d1bc9 32%,#081d1b4d 64%,#081d1b00 100%);}
+.landing-copy{max-width:665px;color:#f7ffe8;}
+.landing-kicker{display:flex;align-items:center;gap:10px;color:#bbff42;font-weight:800;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;}
+.landing-kicker:before{content:"";width:26px;height:2px;background:#bbff42;}
+.landing-head{font-size:clamp(2.6rem,5.5vw,5.8rem);font-weight:890;letter-spacing:-.075em;line-height:.98;margin:20px 0 22px;color:#f7ffe8;}
+.landing-head em{font-style:normal;color:#bbff42;}
+.landing-description{max-width:565px;font-size:clamp(1rem,1.5vw,1.24rem);line-height:1.6;color:#e0f2e0;}
+.landing-visual-credit{position:absolute;bottom:14px;right:18px;font-size:.66rem;color:#edf5e3;background:#102d29b8;padding:5px 8px;border-radius:6px;}
+.st-key-landing_actions{margin-top:0;}
+.st-key-landing_explore button{background:#172b2c!important;color:#bbff42!important;border-color:#172b2c!important;font-size:1rem;min-height:58px;border-radius:12px;font-weight:800;}
+.st-key-landing_method button{min-height:58px;border-radius:12px;font-weight:750;}
+.st-key-home_return button{border:1px solid #d4dbce;background:#fffefa!important;color:#172b2c!important;border-radius:100px;min-height:40px;font-size:.82rem;}
+.landing-section {padding:24px 0 5px;display:grid;grid-template-columns:1fr 1.1fr;gap:24px;align-items:end;}
+.landing-section h2 {font-size:clamp(1.8rem,4vw,3rem);letter-spacing:-.06em;line-height:1.02;margin:10px 0;color:#172b2c;}
+.landing-section p {color:#586c69;font-size:1rem;line-height:1.6;margin:0 0 5px;}
+.landing-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 16px;}
+.landing-card{background:#fffefa;border:1px solid #d9ded0;border-radius:16px;padding:22px;min-height:155px;}
+.landing-card strong{font-size:1.14rem;line-height:1.2;display:block;color:#172b2c;margin:8px 0 9px;}
+.landing-card p{font-size:.87rem;line-height:1.5;color:#586c69;margin:0;}
+.landing-n{font-size:.75rem;color:#007f79;font-weight:800;letter-spacing:.13em;}
+.landing-source{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #c8d0c4;padding:20px 0;color:#586c69;font-size:.75rem;gap:16px;}
+.landing-source b{color:#172b2c;}
 @media(max-width:700px) {
  .block-container{padding:1.3rem .85rem 2rem;}
+ .landing-hero{min-height:475px;border-radius:18px;padding:26px 21px;background-position:63% center;align-items:center;}
+ .landing-hero:before{background:linear-gradient(90deg,#081d1bea 0%,#081d1bc2 56%,#081d1b55 100%);}
+ .landing-head{font-size:clamp(2.4rem,10.5vw,3.45rem);margin:18px 0;}
+ .landing-description{font-size:.95rem;line-height:1.55;}
+ .landing-visual-credit{font-size:.6rem;bottom:10px;right:10px;}
+ .landing-section{grid-template-columns:1fr;gap:2px;padding:18px 0;}
+ .landing-cards{grid-template-columns:1fr;gap:8px;}
+ .landing-card{min-height:110px;padding:16px;}
+ .landing-source{flex-wrap:wrap;}
+
  .pulse-mast{gap:7px;padding:12px 0;}
- .pulse-icon{width:36px;height:36px;}
+ .pulse-icon{width:40px;height:40px;}
  .pulse-title{font-size:1.25rem;}
  .pulse-sub{font-size:.53rem;letter-spacing:.06em;}
  .data-stamp{font-size:.58rem;max-width:112px;}
@@ -110,8 +146,44 @@ def evaluated(daily):
     return forecast_replay(daily)
 
 def clean(v): return html.escape(str(v),quote=True)
+@st.cache_data(show_spinner=False)
+def brand_assets():
+    root=Path(__file__).resolve().parent
+    mark=(root/"pulso_marca.svg").read_text(encoding="utf-8")
+    cover=base64.b64encode((root/"pulso_portada.webp").read_bytes()).decode("ascii")
+    return mark,cover
+
 def hero(s):
-    st.markdown(f'''<div class="pulse-mast"><div class="pulse-brand"><div class="pulse-icon"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 16 H8 L12 5 L17 25 L21 14 H28" stroke="#bbff42" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg></div><div><div class="pulse-title">PULSO<span> SIN</span> 360</div><div class="pulse-sub">Inteligencia energética · Colombia</div></div></div><div class="data-stamp">CORTE DE DATOS<b>{clean(s["corte"])}</b>Histórico · no tiempo real</div></div>''',unsafe_allow_html=True)
+    mark,_=brand_assets()
+    st.markdown(f'''<div class="pulse-mast"><div class="pulse-brand"><div class="pulse-icon">{mark}</div><div><div class="pulse-title">PULSO<span> SIN</span> 360</div><div class="pulse-sub">Inteligencia energética · Colombia</div></div></div><div class="data-stamp">CORTE DE DATOS<b>{clean(s["corte"])}</b>Histórico · no tiempo real</div></div>''',unsafe_allow_html=True)
+
+def open_observatory(page="Visión 360"):
+    st.session_state["inside_observatory"]=True
+    st.session_state["navigation"]=page
+
+def return_home():
+    st.session_state["inside_observatory"]=False
+
+def landing(s,metrics):
+    _,cover=brand_assets()
+    mae=metrics.set_index("Método").loc["Modelo","MAE (GWh)"]
+    mape=metrics.set_index("Método").loc["Modelo","MAPE (%)"]
+    st.markdown(f'''<div class="landing-hero" style="background-image:url(data:image/webp;base64,{cover})"><div class="landing-copy"><div class="landing-kicker">Observatorio independiente · Colombia</div><div class="landing-head">Entender la energía.<br><em>Anticipar escenarios.</em></div><div class="landing-description">Un observatorio de inteligencia energética que transforma datos públicos del Sistema Interconectado Nacional en análisis visual, evidencia predictiva y escenarios explorables.</div></div><div class="landing-visual-credit">Ilustración conceptual generada con IA · no es una instalación real</div></div>''',unsafe_allow_html=True)
+    with st.container(key="landing_actions"):
+        a,b=st.columns([1.2,1])
+        with a: st.button("Explorar el observatorio →",key="landing_explore",type="primary",width="stretch",on_click=open_observatory)
+        with b: st.button("Conocer la metodología",key="landing_method",width="stretch",on_click=open_observatory,args=("Transparencia",))
+    kpis([("Generación acumulada",number(s["acumulada"],0)+" GWh","Serie nacional"),
+          ("Cobertura",number(s["dias"],0)+" días",s["inicio"]+" – "+s["corte"]),
+          ("Error absoluto medio",number(mae,2)+" GWh","Evaluación histórica"),
+          ("MAPE",pct(mape),"Últimos 90 días de evaluación")])
+    st.markdown('''<div class="landing-section"><div><div class="sectiontag">01 / Nuestro enfoque</div><h2>De los datos a<br>la comprensión.</h2></div><p>Visualizar la matriz energética, estudiar patrones temporales y evaluar hipótesis con información verificable. PULSO reúne investigación aplicada, ciencia de datos y diseño de información en una experiencia accesible.</p></div>
+<div class="landing-cards">
+<div class="landing-card"><span class="landing-n">01 / OBSERVAR</span><strong>Radiografía energética</strong><p>Generación nacional histórica, mezcla tecnológica y comparación de tendencias.</p></div>
+<div class="landing-card"><span class="landing-n">02 / ANTICIPAR</span><strong>Inteligencia predictiva</strong><p>Evaluación temporal de un modelo y comparación con referencias simples; no es un pronóstico operacional.</p></div>
+<div class="landing-card"><span class="landing-n">03 / EXPLORAR</span><strong>Laboratorio de escenarios</strong><p>Simulación aritmética de variaciones hipotéticas y consultas verificables sobre el conjunto de datos.</p></div>
+</div>
+<div class="landing-source"><span><b>Fuente:</b> XM / SIMEM · Datos históricos públicos · Observatorio independiente, sin afiliación al operador.</span><span><b>PULSO SIN 360</b> / Investigación aplicada</span></div>''',unsafe_allow_html=True)
 
 def national_svg():
     geom=json.loads((ROOT/"data/observatorio/colombia.geojson").read_text())["geometry"]
@@ -357,8 +429,12 @@ def main():
         st.error("No se pudo validar el conjunto de datos. No se mostrarán cifras sin comprobar.")
         st.stop()
     hero(s)
+    if not st.session_state.get("inside_observatory",False):
+        landing(s,metrics)
+        return
+    st.button("← Inicio",key="home_return",on_click=return_home)
     pages=["Visión 360","Pulso","Predicción","Escenarios","Consulta IA","Informe","Transparencia"]
-    selected=st.radio("Secciones del observatorio",pages,horizontal=True,label_visibility="collapsed")
+    selected=st.radio("Secciones del observatorio",pages,horizontal=True,label_visibility="collapsed",key="navigation")
     if selected=="Visión 360": overview(daily,mix,s,metrics)
     elif selected=="Pulso": pulse(daily,mix)
     elif selected=="Predicción": predictive(replay,metrics,next_date,estimate,meta)
